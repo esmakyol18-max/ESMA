@@ -1,0 +1,319 @@
+rules_version = '2';
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+    // Global default-deny safety net
+    match /{document=**} {
+      allow read, write: if false;
+    }
+
+    // ---- Global Hardened Primitives ----
+    function isValidId(id) {
+      return id is string && id.size() >= 1 && id.size() <= 128 && id.matches('^[a-zA-Z0-9_\\-]+$');
+    }
+
+    function incoming() {
+      return request.resource.data;
+    }
+
+    function existing() {
+      return resource.data;
+    }
+
+    function isSignedIn() {
+      return request.auth != null && request.auth.token.email_verified == true;
+    }
+
+    function isDocOwner() {
+      return isSignedIn() && existing().ownerId == request.auth.uid;
+    }
+
+    function isValidTopic(topic) {
+      return topic in ['akademik', 'ailevi', 'devamsizlik', 'sosyal'];
+    }
+
+    function isValidRisk(risk) {
+      return risk in ['low', 'medium', 'high'];
+    }
+
+    function isValidDateStr(d) {
+      return d is string && d.size() == 10 && d.matches('^\\d{4}-\\d{2}-\\d{2}$');
+    }
+
+    function isValidTimeStr(t) {
+      return t is string && t.size() == 5 && t.matches('^\\d{2}:\\d{2}$');
+    }
+
+    function isValidSecondaryTopics(topics) {
+      return topics is list
+        && topics.size() <= 4
+        && (topics.size() == 0 || (topics[0] is string && topics.hasOnly(['akademik', 'ailevi', 'devamsizlik', 'sosyal'])));
+    }
+
+    function ownsStudentAfter(studentId) {
+      return isValidId(studentId)
+        && existsAfter(/databases/$(database)/documents/students/$(studentId))
+        && getAfter(/databases/$(database)/documents/students/$(studentId)).data.ownerId == request.auth.uid;
+    }
+
+    // ---- Entity Validation Blueprints (Anti-Update-Gap) ----
+    function isValidStudent(data) {
+      return data.ownerId is string && data.ownerId.size() >= 1 && data.ownerId.size() <= 128 && data.ownerId == request.auth.uid
+        && data.fullName is string && data.fullName.size() >= 1 && data.fullName.size() <= 100
+        && data.initials is string && data.initials.size() >= 1 && data.initials.size() <= 4
+        && data.gradeClass is string && data.gradeClass.size() >= 1 && data.gradeClass.size() <= 20
+        && data.track is string && data.track.size() <= 40
+        && data.parentName is string && data.parentName.size() <= 100
+        && isValidTopic(data.topic)
+        && isValidSecondaryTopics(data.secondaryTopics)
+        && isValidRisk(data.riskLevel)
+        && data.statusLabel is string && data.statusLabel.size() >= 1 && data.statusLabel.size() <= 40
+        && data.totalMeetings is int && data.totalMeetings >= 0 && data.totalMeetings <= 10000
+        && isValidDateStr(data.lastMeetingDate)
+        && isValidTimeStr(data.lastMeetingTime)
+        && data.nextAppointmentLabel is string && data.nextAppointmentLabel.size() <= 40
+        && data.latestDiscussed is string && data.latestDiscussed.size() <= 600
+        && data.latestWorkDone is string && data.latestWorkDone.size() <= 600
+        && data.latestTip is string && data.latestTip.size() <= 400
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidMeeting(data) {
+      return data.ownerId is string && data.ownerId.size() >= 1 && data.ownerId.size() <= 128 && data.ownerId == request.auth.uid
+        && isValidId(data.studentId)
+        && data.studentName is string && data.studentName.size() >= 1 && data.studentName.size() <= 100
+        && data.gradeClass is string && data.gradeClass.size() >= 1 && data.gradeClass.size() <= 20
+        && isValidTopic(data.topic)
+        && data.topicBadgeLabel is string && data.topicBadgeLabel.size() >= 1 && data.topicBadgeLabel.size() <= 40
+        && data.sessionType in ['bireysel', 'veli']
+        && isValidRisk(data.riskLevel)
+        && isValidDateStr(data.meetingDate)
+        && isValidTimeStr(data.meetingTime)
+        && data.discussedNotes is string && data.discussedNotes.size() >= 1 && data.discussedNotes.size() <= 2000
+        && data.workDone is string && data.workDone.size() <= 2000
+        && data.nextTip is string && data.nextTip.size() <= 1000
+        && data.parentFollowUp is bool
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidAppointment(data) {
+      return data.ownerId is string && data.ownerId.size() >= 1 && data.ownerId.size() <= 128 && data.ownerId == request.auth.uid
+        && isValidId(data.studentId)
+        && data.studentName is string && data.studentName.size() >= 1 && data.studentName.size() <= 100
+        && data.gradeClass is string && data.gradeClass.size() >= 1 && data.gradeClass.size() <= 20
+        && data.topicLabel is string && data.topicLabel.size() >= 1 && data.topicLabel.size() <= 60
+        && data.appointmentType in ['ogrenci', 'veli']
+        && isValidDateStr(data.date)
+        && isValidTimeStr(data.time)
+        && data.summary is string && data.summary.size() >= 1 && data.summary.size() <= 600
+        && data.tip is string && data.tip.size() <= 400
+        && data.completed is bool
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidStudyTask(data) {
+      return data.ownerId is string && data.ownerId.size() >= 1 && data.ownerId.size() <= 128 && data.ownerId == request.auth.uid
+        && isValidId(data.studentId)
+        && data.studentName is string && data.studentName.size() >= 1 && data.studentName.size() <= 100
+        && data.gradeClass is string && data.gradeClass.size() >= 1 && data.gradeClass.size() <= 20
+        && data.topicLabel is string && data.topicLabel.size() >= 1 && data.topicLabel.size() <= 60
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 160
+        && data.description is string && data.description.size() >= 1 && data.description.size() <= 600
+        && data.status in ['devam', 'veli', 'tamamlandi']
+        && data.nextCheckLabel is string && data.nextCheckLabel.size() >= 1 && data.nextCheckLabel.size() <= 60
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    function isValidAnnualPlanItem(data) {
+      return data.ownerId is string && data.ownerId.size() >= 1 && data.ownerId.size() <= 128 && data.ownerId == request.auth.uid
+        && data.title is string && data.title.size() >= 1 && data.title.size() <= 200
+        && data.dateLabel is string && data.dateLabel.size() >= 1 && data.dateLabel.size() <= 60
+        && data.completed is bool
+        && data.sortOrder is int && data.sortOrder >= 0 && data.sortOrder <= 1000
+        && data.createdAt is timestamp
+        && data.updatedAt is timestamp;
+    }
+
+    // ---- Collection Rules ----
+    match /students/{studentId} {
+      allow get: if isValidId(studentId) && isDocOwner();
+      allow list: if isSignedIn() && resource.data.ownerId == request.auth.uid;
+      allow create: if isSignedIn()
+        && isValidId(studentId)
+        && incoming().keys().hasAll([
+          'ownerId', 'fullName', 'initials', 'gradeClass', 'track', 'parentName',
+          'topic', 'secondaryTopics', 'riskLevel', 'statusLabel', 'totalMeetings',
+          'lastMeetingDate', 'lastMeetingTime', 'nextAppointmentLabel',
+          'latestDiscussed', 'latestWorkDone', 'latestTip', 'createdAt', 'updatedAt'
+        ])
+        && incoming().keys().hasOnly([
+          'ownerId', 'fullName', 'initials', 'gradeClass', 'track', 'parentName',
+          'topic', 'secondaryTopics', 'riskLevel', 'statusLabel', 'totalMeetings',
+          'lastMeetingDate', 'lastMeetingTime', 'nextAppointmentLabel',
+          'latestDiscussed', 'latestWorkDone', 'latestTip', 'createdAt', 'updatedAt'
+        ])
+        && isValidStudent(incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isSignedIn()
+        && isValidStudent(incoming())
+        && isValidId(studentId)
+        && existing().ownerId == request.auth.uid
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          // Action: Update summary after meeting change
+          incoming().diff(existing()).affectedKeys().hasOnly([
+            'topic', 'secondaryTopics', 'riskLevel', 'statusLabel', 'totalMeetings',
+            'lastMeetingDate', 'lastMeetingTime', 'nextAppointmentLabel',
+            'latestDiscussed', 'latestWorkDone', 'latestTip', 'updatedAt'
+          ])
+          // Action: Update profile details
+          || incoming().diff(existing()).affectedKeys().hasOnly([
+            'fullName', 'initials', 'gradeClass', 'track', 'parentName',
+            'topic', 'secondaryTopics', 'riskLevel', 'statusLabel', 'updatedAt'
+          ])
+        );
+      allow delete: if isValidId(studentId) && isDocOwner();
+    }
+
+    match /meetings/{meetingId} {
+      allow get: if isValidId(meetingId) && isDocOwner();
+      allow list: if isSignedIn() && resource.data.ownerId == request.auth.uid;
+      allow create: if isSignedIn()
+        && isValidId(meetingId)
+        && incoming().keys().hasAll([
+          'ownerId', 'studentId', 'studentName', 'gradeClass', 'topic',
+          'topicBadgeLabel', 'sessionType', 'riskLevel', 'meetingDate', 'meetingTime',
+          'discussedNotes', 'workDone', 'nextTip', 'parentFollowUp', 'createdAt', 'updatedAt'
+        ])
+        && incoming().keys().hasOnly([
+          'ownerId', 'studentId', 'studentName', 'gradeClass', 'topic',
+          'topicBadgeLabel', 'sessionType', 'riskLevel', 'meetingDate', 'meetingTime',
+          'discussedNotes', 'workDone', 'nextTip', 'parentFollowUp', 'createdAt', 'updatedAt'
+        ])
+        && isValidMeeting(incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && ownsStudentAfter(incoming().studentId);
+      allow update: if isSignedIn()
+        && isValidMeeting(incoming())
+        && isValidId(meetingId)
+        && existing().ownerId == request.auth.uid
+        && incoming().ownerId == existing().ownerId
+        && incoming().studentId == existing().studentId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && incoming().diff(existing()).affectedKeys().hasOnly([
+          'topic', 'topicBadgeLabel', 'sessionType', 'riskLevel', 'meetingDate',
+          'meetingTime', 'discussedNotes', 'workDone', 'nextTip', 'parentFollowUp', 'updatedAt'
+        ]);
+      allow delete: if isValidId(meetingId) && isDocOwner();
+    }
+
+    match /appointments/{appointmentId} {
+      allow get: if isValidId(appointmentId) && isDocOwner();
+      allow list: if isSignedIn() && resource.data.ownerId == request.auth.uid;
+      allow create: if isSignedIn()
+        && isValidId(appointmentId)
+        && incoming().keys().hasAll([
+          'ownerId', 'studentId', 'studentName', 'gradeClass', 'topicLabel',
+          'appointmentType', 'date', 'time', 'summary', 'tip', 'completed',
+          'createdAt', 'updatedAt'
+        ])
+        && incoming().keys().hasOnly([
+          'ownerId', 'studentId', 'studentName', 'gradeClass', 'topicLabel',
+          'appointmentType', 'date', 'time', 'summary', 'tip', 'completed',
+          'createdAt', 'updatedAt'
+        ])
+        && isValidAppointment(incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && ownsStudentAfter(incoming().studentId);
+      allow update: if isSignedIn()
+        && isValidAppointment(incoming())
+        && isValidId(appointmentId)
+        && existing().ownerId == request.auth.uid
+        && incoming().ownerId == existing().ownerId
+        && incoming().studentId == existing().studentId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          incoming().diff(existing()).affectedKeys().hasOnly(['completed', 'updatedAt'])
+          || incoming().diff(existing()).affectedKeys().hasOnly([
+            'topicLabel', 'appointmentType', 'date', 'time', 'summary', 'tip', 'completed', 'updatedAt'
+          ])
+        );
+      allow delete: if isValidId(appointmentId) && isDocOwner();
+    }
+
+    match /studyTasks/{taskId} {
+      allow get: if isValidId(taskId) && isDocOwner();
+      allow list: if isSignedIn() && resource.data.ownerId == request.auth.uid;
+      allow create: if isSignedIn()
+        && isValidId(taskId)
+        && incoming().keys().hasAll([
+          'ownerId', 'studentId', 'studentName', 'gradeClass', 'topicLabel',
+          'title', 'description', 'status', 'nextCheckLabel', 'createdAt', 'updatedAt'
+        ])
+        && incoming().keys().hasOnly([
+          'ownerId', 'studentId', 'studentName', 'gradeClass', 'topicLabel',
+          'title', 'description', 'status', 'nextCheckLabel', 'createdAt', 'updatedAt'
+        ])
+        && isValidStudyTask(incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time
+        && ownsStudentAfter(incoming().studentId);
+      allow update: if isSignedIn()
+        && isValidStudyTask(incoming())
+        && isValidId(taskId)
+        && existing().ownerId == request.auth.uid
+        && incoming().ownerId == existing().ownerId
+        && incoming().studentId == existing().studentId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          // Action: Toggle completion status
+          incoming().diff(existing()).affectedKeys().hasOnly(['status', 'updatedAt'])
+          // Action: Edit task details
+          || incoming().diff(existing()).affectedKeys().hasOnly([
+            'title', 'description', 'status', 'nextCheckLabel', 'topicLabel', 'updatedAt'
+          ])
+        );
+      allow delete: if isValidId(taskId) && isDocOwner();
+    }
+
+    match /annualPlanItems/{itemId} {
+      allow get: if isValidId(itemId) && isDocOwner();
+      allow list: if isSignedIn() && resource.data.ownerId == request.auth.uid;
+      allow create: if isSignedIn()
+        && isValidId(itemId)
+        && incoming().keys().hasAll([
+          'ownerId', 'title', 'dateLabel', 'completed', 'sortOrder', 'createdAt', 'updatedAt'
+        ])
+        && incoming().keys().hasOnly([
+          'ownerId', 'title', 'dateLabel', 'completed', 'sortOrder', 'createdAt', 'updatedAt'
+        ])
+        && isValidAnnualPlanItem(incoming())
+        && incoming().createdAt == request.time
+        && incoming().updatedAt == request.time;
+      allow update: if isSignedIn()
+        && isValidAnnualPlanItem(incoming())
+        && isValidId(itemId)
+        && existing().ownerId == request.auth.uid
+        && incoming().ownerId == existing().ownerId
+        && incoming().createdAt == existing().createdAt
+        && incoming().updatedAt == request.time
+        && (
+          incoming().diff(existing()).affectedKeys().hasOnly(['completed', 'updatedAt'])
+          || incoming().diff(existing()).affectedKeys().hasOnly(['title', 'dateLabel', 'completed', 'sortOrder', 'updatedAt'])
+        );
+      allow delete: if isValidId(itemId) && isDocOwner();
+    }
+  }
+}

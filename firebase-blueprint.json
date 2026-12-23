@@ -1,0 +1,203 @@
+{
+  "entities": {
+    "Student": {
+      "title": "Student",
+      "description": "A school counseling student profile with risk level and latest meeting summary.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "fullName": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "initials": { "type": "string", "minLength": 1, "maxLength": 4 },
+        "gradeClass": { "type": "string", "minLength": 1, "maxLength": 20 },
+        "track": { "type": "string", "minLength": 0, "maxLength": 40 },
+        "parentName": { "type": "string", "minLength": 0, "maxLength": 100 },
+        "topic": { "type": "string", "enum": ["akademik", "ailevi", "devamsizlik", "sosyal"] },
+        "secondaryTopics": { "type": "array", "description": "Up to 4 topic tags for filtering" },
+        "riskLevel": { "type": "string", "enum": ["low", "medium", "high"] },
+        "statusLabel": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "totalMeetings": { "type": "number" },
+        "lastMeetingDate": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$", "maxLength": 10 },
+        "lastMeetingTime": { "type": "string", "pattern": "^\\d{2}:\\d{2}$", "maxLength": 5 },
+        "nextAppointmentLabel": { "type": "string", "minLength": 0, "maxLength": 40 },
+        "latestDiscussed": { "type": "string", "minLength": 0, "maxLength": 600 },
+        "latestWorkDone": { "type": "string", "minLength": 0, "maxLength": 600 },
+        "latestTip": { "type": "string", "minLength": 0, "maxLength": 400 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "ownerId",
+        "fullName",
+        "initials",
+        "gradeClass",
+        "track",
+        "parentName",
+        "topic",
+        "secondaryTopics",
+        "riskLevel",
+        "statusLabel",
+        "totalMeetings",
+        "lastMeetingDate",
+        "lastMeetingTime",
+        "nextAppointmentLabel",
+        "latestDiscussed",
+        "latestWorkDone",
+        "latestTip",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Meeting": {
+      "title": "Meeting",
+      "description": "An individual or parent counseling session note linked to a student.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "studentId": { "type": "string", "pattern": "^[a-zA-Z0-9_\\-]+$", "maxLength": 128 },
+        "studentName": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "gradeClass": { "type": "string", "minLength": 1, "maxLength": 20 },
+        "topic": { "type": "string", "enum": ["akademik", "ailevi", "devamsizlik", "sosyal"] },
+        "topicBadgeLabel": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "sessionType": { "type": "string", "enum": ["bireysel", "veli"] },
+        "riskLevel": { "type": "string", "enum": ["low", "medium", "high"] },
+        "meetingDate": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$", "maxLength": 10 },
+        "meetingTime": { "type": "string", "pattern": "^\\d{2}:\\d{2}$", "maxLength": 5 },
+        "discussedNotes": { "type": "string", "minLength": 1, "maxLength": 2000 },
+        "workDone": { "type": "string", "minLength": 0, "maxLength": 2000 },
+        "nextTip": { "type": "string", "minLength": 0, "maxLength": 1000 },
+        "parentFollowUp": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "ownerId",
+        "studentId",
+        "studentName",
+        "gradeClass",
+        "topic",
+        "topicBadgeLabel",
+        "sessionType",
+        "riskLevel",
+        "meetingDate",
+        "meetingTime",
+        "discussedNotes",
+        "workDone",
+        "nextTip",
+        "parentFollowUp",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "Appointment": {
+      "title": "Appointment",
+      "description": "A scheduled student or parent counseling appointment shown on the calendar.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "studentId": { "type": "string", "pattern": "^[a-zA-Z0-9_\\-]+$", "maxLength": 128 },
+        "studentName": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "gradeClass": { "type": "string", "minLength": 1, "maxLength": 20 },
+        "topicLabel": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "appointmentType": { "type": "string", "enum": ["ogrenci", "veli"] },
+        "date": { "type": "string", "pattern": "^\\d{4}-\\d{2}-\\d{2}$", "maxLength": 10 },
+        "time": { "type": "string", "pattern": "^\\d{2}:\\d{2}$", "maxLength": 5 },
+        "summary": { "type": "string", "minLength": 1, "maxLength": 600 },
+        "tip": { "type": "string", "minLength": 0, "maxLength": 400 },
+        "completed": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "ownerId",
+        "studentId",
+        "studentName",
+        "gradeClass",
+        "topicLabel",
+        "appointmentType",
+        "date",
+        "time",
+        "summary",
+        "tip",
+        "completed",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "StudyTask": {
+      "title": "StudyTask",
+      "description": "A counseling exercise, homework assignment, or parent follow-up task.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "studentId": { "type": "string", "pattern": "^[a-zA-Z0-9_\\-]+$", "maxLength": 128 },
+        "studentName": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "gradeClass": { "type": "string", "minLength": 1, "maxLength": 20 },
+        "topicLabel": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "title": { "type": "string", "minLength": 1, "maxLength": 160 },
+        "description": { "type": "string", "minLength": 1, "maxLength": 600 },
+        "status": { "type": "string", "enum": ["devam", "veli", "tamamlandi"] },
+        "nextCheckLabel": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "ownerId",
+        "studentId",
+        "studentName",
+        "gradeClass",
+        "topicLabel",
+        "title",
+        "description",
+        "status",
+        "nextCheckLabel",
+        "createdAt",
+        "updatedAt"
+      ]
+    },
+    "AnnualPlanItem": {
+      "title": "AnnualPlanItem",
+      "description": "Weekly item in the annual school guidance plan checklist.",
+      "type": "object",
+      "properties": {
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "title": { "type": "string", "minLength": 1, "maxLength": 200 },
+        "dateLabel": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "completed": { "type": "boolean" },
+        "sortOrder": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "ownerId",
+        "title",
+        "dateLabel",
+        "completed",
+        "sortOrder",
+        "createdAt",
+        "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/students/{studentId}": {
+      "schema": { "$ref": "#/entities/Student" },
+      "description": "Private student guidance profiles owned by the counselor."
+    },
+    "/meetings/{meetingId}": {
+      "schema": { "$ref": "#/entities/Meeting" },
+      "description": "Counseling session notes linked to students owned by the counselor."
+    },
+    "/appointments/{appointmentId}": {
+      "schema": { "$ref": "#/entities/Appointment" },
+      "description": "Scheduled counseling and parent appointments owned by the counselor."
+    },
+    "/studyTasks/{taskId}": {
+      "schema": { "$ref": "#/entities/StudyTask" },
+      "description": "Assigned exercises, homework, and parent follow-ups owned by the counselor."
+    },
+    "/annualPlanItems/{itemId}": {
+      "schema": { "$ref": "#/entities/AnnualPlanItem" },
+      "description": "Weekly annual guidance plan reminders owned by the counselor."
+    }
+  }
+}

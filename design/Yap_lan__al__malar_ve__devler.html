@@ -1,0 +1,441 @@
+<!DOCTYPE html><html lang="tr"><head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Yapılan Çalışmalar ve Ödevler — RehberNot</title>
+  <script src="https://cdn.tailwindcss.com?plugins=forms,container-queries"></script>
+  <script id="tailwind-config" data-stitch-original-src="c9a79945ba5b059f===../../tailwind.config.js">/** @type {import('tailwindcss').Config} */
+globalThis.tailwind = globalThis.tailwind || {};
+globalThis.tailwind.config = {
+  darkMode: 'class',
+  theme: {
+    extend: {
+      colors: {
+        'light-primary': '#005C55',
+        'light-on-primary': '#FFFFFF',
+        'light-primary-container': '#0F766E',
+        'light-on-primary-container': '#FFFFFF',
+        'light-secondary': '#9B4500',
+        'light-on-secondary': '#FFFFFF',
+        'light-secondary-container': '#FFDBCA',
+        'light-on-secondary-container': '#532200',
+        'light-tertiary': '#4338CA',
+        'light-on-tertiary': '#FFFFFF',
+        'light-tertiary-container': '#E3DFFF',
+        'light-on-tertiary-container': '#100069',
+        'light-error': '#BA1A1A',
+        'light-on-error': '#FFFFFF',
+        'light-error-container': '#FFDAD6',
+        'light-on-error-container': '#93000A',
+        'light-background': '#F2F8F7',
+        'light-on-background': '#181C1C',
+        'light-surface': '#F2F8F7',
+        'light-surface-dim': '#D7DBDA',
+        'light-surface-bright': '#F6FAF9',
+        'light-surface-container-lowest': '#FFFFFF',
+        'light-surface-container-low': '#E8F3F0',
+        'light-surface-container': '#DFECE9',
+        'light-surface-container-high': '#D5E5E1',
+        'light-surface-container-highest': '#CADDD8',
+        'light-on-surface': '#181C1C',
+        'light-surface-variant': '#B2FFF5',
+        'light-on-surface-variant': '#283231',
+        'light-outline': '#56615F',
+        'light-outline-variant': '#BDC9C6',
+        'light-inverse-surface': '#2C3131',
+        'light-inverse-on-surface': '#EDF2F1',
+        'light-inverse-primary': '#80D5CB',
+        'dark-primary': '#80D5CB',
+        'dark-on-primary': '#003733',
+        'dark-primary-container': '#0F766E',
+        'dark-on-primary-container': '#A3FAEF',
+        'dark-secondary': '#FFB68E',
+        'dark-on-secondary': '#532200',
+        'dark-secondary-container': '#AB4C00',
+        'dark-on-secondary-container': '#FFE2D5',
+        'dark-tertiary': '#C3C0FF',
+        'dark-on-tertiary': '#1F00A4',
+        'dark-tertiary-container': '#5C54E3',
+        'dark-on-tertiary-container': '#EBE7FF',
+        'dark-error': '#FFB4AB',
+        'dark-on-error': '#690005',
+        'dark-error-container': '#93000A',
+        'dark-on-error-container': '#FFDAD6',
+        'dark-background': '#101414',
+        'dark-on-background': '#DFE3E2',
+        'dark-surface': '#101414',
+        'dark-surface-dim': '#101414',
+        'dark-surface-bright': '#353A3A',
+        'dark-surface-container-lowest': '#0A0F0F',
+        'dark-surface-container-low': '#181C1C',
+        'dark-surface-container': '#1C2020',
+        'dark-surface-container-high': '#262B2B',
+        'dark-surface-container-highest': '#313635',
+        'dark-on-surface': '#DFE3E2',
+        'dark-surface-variant': '#3E4947',
+        'dark-on-surface-variant': '#BDC9C6',
+        'dark-outline': '#889391',
+        'dark-outline-variant': '#3E4947',
+        'dark-inverse-surface': '#DFE3E2',
+        'dark-inverse-on-surface': '#2C3131',
+        'dark-inverse-primary': '#006A63',
+      },
+      borderRadius: {
+        'sm': '8px',
+        'DEFAULT': '12px',
+        'md': '14px',
+        'lg': '20px',
+        'xl': '24px',
+        'full': '9999px',
+      },
+      spacing: {
+        'gutter-xs': '4px',
+        'gutter-sm': '8px',
+        'gutter-md': '12px',
+        'gutter-lg': '16px',
+        'gutter-xl': '24px',
+        'section': '32px',
+        'page-margin': '16px',
+      },
+      fontFamily: {
+        'display': ['"Space Grotesk"', 'sans-serif'],
+        'headline': ['"Space Grotesk"', 'sans-serif'],
+        'title': ['"Public Sans"', 'sans-serif'],
+        'body': ['"Public Sans"', 'sans-serif'],
+        'label': ['"Public Sans"', 'sans-serif'],
+        'mono': ['"JetBrains Mono"', 'monospace'],
+      },
+      fontSize: {
+        'display-lg': ['36px', { lineHeight: '42px', letterSpacing: '-0.5px', fontWeight: '700' }],
+        'display-lg-mobile': ['28px', { lineHeight: '34px', letterSpacing: '-0.25px', fontWeight: '700' }],
+        'headline-lg': ['24px', { lineHeight: '30px', letterSpacing: '-0.25px', fontWeight: '600' }],
+        'headline-md': ['20px', { lineHeight: '26px', letterSpacing: '-0.15px', fontWeight: '600' }],
+        'title-lg': ['18px', { lineHeight: '24px', letterSpacing: '0px', fontWeight: '600' }],
+        'title-md': ['16px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '600' }],
+        'body-lg': ['15px', { lineHeight: '22px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-md': ['14px', { lineHeight: '20px', letterSpacing: '0px', fontWeight: '400' }],
+        'body-sm': ['13px', { lineHeight: '18px', letterSpacing: '0px', fontWeight: '400' }],
+        'label-lg': ['14px', { lineHeight: '18px', letterSpacing: '0.1px', fontWeight: '600' }],
+        'label-md': ['12px', { lineHeight: '16px', letterSpacing: '0.2px', fontWeight: '600' }],
+        'label-sm': ['12px', { lineHeight: '14px', letterSpacing: '0.3px', fontWeight: '500' }],
+        'mono-md': ['12px', { lineHeight: '16px', letterSpacing: '0px', fontWeight: '500' }],
+      },
+      transitionDuration: {
+        'state-change': '120ms',
+        'surface-enter': '240ms',
+        'surface-exit': '160ms',
+      },
+      transitionDelay: {
+        'state-change': '0ms',
+        'surface-enter': '0ms',
+        'surface-exit': '0ms',
+      },
+      transitionTimingFunction: {
+        'state-change': 'ease-out',
+        'surface-enter': 'cubic-bezier(0.2, 0, 0, 1)',
+        'surface-exit': 'cubic-bezier(0.3, 0, 1, 1)',
+      },
+    },
+  },
+};
+if (typeof module !== 'undefined') module.exports = globalThis.tailwind.config;
+</script>
+  <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@600;700&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Public+Sans:wght@400;500;600&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=JetBrains+Mono:wght@500&amp;display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Material+Symbols+Outlined:wght,FILL@100..700,0..1&amp;display=block" rel="stylesheet">
+  <style>
+    .material-symbols-outlined, .material-symbols-rounded, .material-symbols-sharp, .material-icons {
+      display: inline-block;
+      width: 1em;
+      height: 1em;
+      line-height: 1 !important;
+      box-sizing: content-box;
+      overflow: hidden;
+      white-space: nowrap;
+      direction: ltr;
+      vertical-align: middle;
+    }
+    .no-scrollbar::-webkit-scrollbar { display: none; }
+    .no-scrollbar { -ms-overflow-style: none; scrollbar-width: none; }
+  </style>
+</head>
+<body class="bg-light-surface text-light-on-surface font-body antialiased">
+  <div class="min-h-screen max-w-[390px] mx-auto bg-light-surface flex flex-col relative pb-28">
+
+    <!-- Sticky Header & Filter Bar -->
+    <header class="sticky top-0 z-20 bg-light-surface border-b border-light-outline-variant flex flex-col">
+      <div class="bg-light-primary text-light-on-primary px-page-margin pt-gutter-lg pb-gutter-md flex items-center justify-between gap-gutter-sm">
+        <div class="flex items-center gap-gutter-md">
+          <img src="https://lh3.googleusercontent.com/aida/ALJJyrCQp8AIOD7EiZ94_a9NZ4K6yjjr10HBPOkY2Ng1lQGkIxxSIGtb5YTW6jZ1hXovEA8lurrN7Mz5PzA-2ApmU2Xz5HX0ZLJ27KrHgCACTmoo9He9gYxhmesrM7Y8n5mAy5Pj7LrZWzo95VAlNACYJX4PLGVAFlYkDLQyPyzbvAr1P3KxwTUgwjGmJTKbvBbCw-lHs5HaZ18Kuj5Sc2gxc6CBwCTFoRxbDPvopD43UeSY0Sw18-g9NdWD4NMocOST8qXb" alt="Veliköy OSB MTAL Rehberlik Servisi Logosu" class="w-11 h-11 rounded-md object-cover bg-light-surface-container-lowest shrink-0" data-stitch-original-src="75127dca43a0e907===../../images/velikoy_rehberlik_logo.jpg">
+          <div class="flex flex-col">
+            <span class="font-label text-label-sm text-light-surface-variant" data-design-text-token="label-sm">Veliköy OSB MTAL</span>
+            <h1 class="font-headline text-title-lg text-light-on-primary" data-design-text-token="title-lg">Rehberlik Servisi</h1>
+            <p class="font-body text-body-sm text-light-surface-variant tabular-nums" data-design-text-token="body-sm">24 öğrenci · 4 aktif çalışma</p>
+          </div>
+        </div>
+        <button data-component-id="button-icon" data-component-type="button" data-component-variant="icon" type="button" aria-label="Çalışma sıralama seçenekleri" class="inline-flex items-center justify-center w-10 h-10 rounded-full bg-light-primary-container text-light-on-primary-container hover:opacity-90 transition-opacity duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-on-primary shrink-0">
+          <span class="material-symbols-outlined text-[20px]" aria-hidden="true">sort</span>
+        </button>
+      </div>
+
+      <div class="px-page-margin py-gutter-md flex flex-col gap-gutter-md">
+        <!-- COMPONENT: searchbar-standard -->
+        <form data-component-id="searchbar-standard" data-component-type="searchbar" data-component-variant="standard" role="search" onsubmit="return false;" class="relative flex items-center w-full bg-light-surface-container-lowest border border-light-outline-variant rounded-md px-gutter-md py-gutter-sm focus-within:border-light-primary focus-within:ring-1 focus-within:ring-light-primary transition-colors duration-state-change ease-state-change">
+          <span class="material-symbols-outlined text-[20px] text-light-on-surface-variant mr-gutter-sm" aria-hidden="true">search</span>
+          <input id="task-search" type="search" aria-label="Çalışma, öğrenci veya konu ara" placeholder="Çalışma, öğrenci veya konu ara..." class="w-full bg-transparent border-none p-0 font-body text-body-md text-light-on-surface placeholder:text-light-on-surface-variant focus:ring-0">
+        </form>
+
+        <!-- Horizontal Filter Chips -->
+        <div class="flex items-center gap-gutter-sm overflow-x-auto no-scrollbar pb-gutter-xs" role="group" aria-label="Çalışma durumu filtreleri">
+          <!-- COMPONENT: chip-filter-selected -->
+          <button data-component-id="chip-filter-selected" data-component-type="chip" data-component-variant="filter" data-filter="all" type="button" aria-pressed="true" class="filter-chip shrink-0 inline-flex items-center gap-gutter-xs px-gutter-lg py-gutter-sm rounded-full bg-light-primary text-light-on-primary transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+            <span class="font-label text-label-md" data-design-text-token="label-md">Tümü</span>
+          </button>
+
+          <button data-component-id="chip-action" data-component-type="chip" data-component-variant="filter" data-filter="devam" type="button" aria-pressed="false" class="filter-chip shrink-0 inline-flex items-center gap-gutter-xs px-gutter-lg py-gutter-sm rounded-full bg-light-surface-container-low border border-light-outline-variant text-light-on-surface-variant hover:bg-light-surface-container transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+            <span class="font-label text-label-md" data-design-text-token="label-md">Devam ediyor</span>
+          </button>
+
+          <button data-component-id="chip-action" data-component-type="chip" data-component-variant="filter" data-filter="veli" type="button" aria-pressed="false" class="filter-chip shrink-0 inline-flex items-center gap-gutter-xs px-gutter-lg py-gutter-sm rounded-full bg-light-surface-container-low border border-light-outline-variant text-light-on-surface-variant hover:bg-light-surface-container transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+            <span class="font-label text-label-md" data-design-text-token="label-md">Veli takibi</span>
+          </button>
+
+          <button data-component-id="chip-action" data-component-type="chip" data-component-variant="filter" data-filter="tamamlandi" type="button" aria-pressed="false" class="filter-chip shrink-0 inline-flex items-center gap-gutter-xs px-gutter-lg py-gutter-sm rounded-full bg-light-surface-container-low border border-light-outline-variant text-light-on-surface-variant hover:bg-light-surface-container transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary">
+            <span class="font-label text-label-md" data-design-text-token="label-md">Tamamlandı</span>
+          </button>
+        </div>
+      </div>
+    </header>
+
+    <!-- Main Tasks List -->
+    <main class="px-page-margin pt-gutter-lg flex flex-col gap-gutter-md" id="task-list">
+
+      <div class="flex items-center justify-between gap-gutter-sm">
+        <h2 class="font-headline text-title-md text-light-on-surface" data-design-text-token="title-md">Yapılan çalışmalar</h2>
+        <span class="font-mono text-mono-md text-light-on-surface-variant tabular-nums" data-design-text-token="mono-md">4 çalışma</span>
+      </div>
+
+      <!-- Task 1: Elif Kaya -->
+      <article data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" data-status="devam" data-search="elif kaya 12-b nefes egzersizi uyku çalışma sınırı akademik başarı" class="task-card bg-light-surface-container-lowest border border-light-outline-variant rounded-lg p-gutter-lg flex flex-col gap-gutter-md hover:border-light-primary transition-colors duration-state-change ease-state-change">
+        <header class="flex items-start justify-between gap-gutter-sm">
+          <div class="flex items-start gap-gutter-md">
+            <button type="button" aria-pressed="false" aria-label="Nefes egzersizi çalışmasını tamamlandı olarak işaretle" class="task-check w-6 h-6 rounded-sm border border-light-outline bg-light-surface-container-lowest text-light-on-primary flex items-center justify-center shrink-0 transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[16px] hidden" aria-hidden="true">check</span>
+            </button>
+            <div class="flex flex-col gap-gutter-xs">
+              <h3 class="font-title text-title-md text-light-on-surface text-pretty" data-design-text-token="title-md">Nefes egzersizi ve akşam çalışma sınırı</h3>
+              <p class="font-body text-body-sm text-light-on-surface-variant tabular-nums" data-design-text-token="body-sm">Elif Kaya · 12-B · Akademik başarı</p>
+            </div>
+          </div>
+          <span class="inline-flex items-center px-gutter-sm py-gutter-xs rounded-full bg-light-tertiary-container text-light-on-tertiary-container shrink-0">
+            <span class="font-label text-label-sm" data-design-text-token="label-sm">Devam ediyor</span>
+          </span>
+        </header>
+
+        <p class="font-body text-body-md text-light-on-surface text-pretty" data-design-text-token="body-md">Son 4 günün uyku saatleri ve TYT denemesi öncesi kaygı düzeyi takip ediliyor.</p>
+
+        <div class="flex items-center justify-between gap-gutter-sm pt-gutter-sm border-t border-light-outline-variant">
+          <span class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">Sonraki kontrol</span>
+          <span class="font-mono text-mono-md text-light-primary tabular-nums" data-design-text-token="mono-md">25 Ara</span>
+        </div>
+      </article>
+
+      <!-- Task 2: Zeynep Yılmaz -->
+      <article data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" data-status="devam" data-search="zeynep yılmaz 11-a pomodoro 20 soru süre tutma akademik başarı" class="task-card bg-light-surface-container-lowest border border-light-outline-variant rounded-lg p-gutter-lg flex flex-col gap-gutter-md hover:border-light-primary transition-colors duration-state-change ease-state-change">
+        <header class="flex items-start justify-between gap-gutter-sm">
+          <div class="flex items-start gap-gutter-md">
+            <button type="button" aria-pressed="false" aria-label="Pomodoro ve süre tutma çalışmasını tamamlandı olarak işaretle" class="task-check w-6 h-6 rounded-sm border border-light-outline bg-light-surface-container-lowest text-light-on-primary flex items-center justify-center shrink-0 transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[16px] hidden" aria-hidden="true">check</span>
+            </button>
+            <div class="flex flex-col gap-gutter-xs">
+              <h3 class="font-title text-title-md text-light-on-surface text-pretty" data-design-text-token="title-md">25 dk Pomodoro ve 20 soru süre tutma</h3>
+              <p class="font-body text-body-sm text-light-on-surface-variant tabular-nums" data-design-text-token="body-sm">Zeynep Yılmaz · 11-A · Akademik başarı</p>
+            </div>
+          </div>
+          <span class="inline-flex items-center px-gutter-sm py-gutter-xs rounded-full bg-light-tertiary-container text-light-on-tertiary-container shrink-0">
+            <span class="font-label text-label-sm" data-design-text-token="label-sm">Devam ediyor</span>
+          </span>
+        </header>
+
+        <p class="font-body text-body-md text-light-on-surface text-pretty" data-design-text-token="body-md">Paragraf ve problem sorularında günlük süre tutma tablosu dolduruluyor.</p>
+
+        <div class="flex items-center justify-between gap-gutter-sm pt-gutter-sm border-t border-light-outline-variant">
+          <span class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">Sonraki kontrol</span>
+          <span class="font-mono text-mono-md text-light-primary tabular-nums" data-design-text-token="mono-md">Bugün · 15:30</span>
+        </div>
+      </article>
+
+      <!-- Task 3: Mert Demir -->
+      <article data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" data-status="veli" data-search="mert demir 10-c duygu ifade veli çalışma ortamı ailevi sorunlar" class="task-card bg-light-surface-container-lowest border border-light-outline-variant rounded-lg p-gutter-lg flex flex-col gap-gutter-md hover:border-light-primary transition-colors duration-state-change ease-state-change">
+        <header class="flex items-start justify-between gap-gutter-sm">
+          <div class="flex items-start gap-gutter-md">
+            <button type="button" aria-pressed="false" aria-label="Duygu ifade çalışmasını tamamlandı olarak işaretle" class="task-check w-6 h-6 rounded-sm border border-light-outline bg-light-surface-container-lowest text-light-on-primary flex items-center justify-center shrink-0 transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[16px] hidden" aria-hidden="true">check</span>
+            </button>
+            <div class="flex flex-col gap-gutter-xs">
+              <h3 class="font-title text-title-md text-light-on-surface text-pretty" data-design-text-token="title-md">Duygu ifade ve akşam çalışma planı</h3>
+              <p class="font-body text-body-sm text-light-on-surface-variant tabular-nums" data-design-text-token="body-sm">Mert Demir · 10-C · Ailevi sorunlar</p>
+            </div>
+          </div>
+          <span class="inline-flex items-center px-gutter-sm py-gutter-xs rounded-full bg-light-error-container text-light-on-error-container shrink-0">
+            <span class="font-label text-label-sm" data-design-text-token="label-sm">Veli takibi</span>
+          </span>
+        </header>
+
+        <p class="font-body text-body-md text-light-on-surface text-pretty" data-design-text-token="body-md">Veli ile ortak destek görüşmesinde ev içi çalışma saatleri netleştirilecek.</p>
+
+        <div class="flex items-center justify-between gap-gutter-sm pt-gutter-sm border-t border-light-outline-variant">
+          <span class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">Veli randevusu</span>
+          <span class="font-mono text-mono-md text-light-secondary tabular-nums" data-design-text-token="mono-md">23 Ara · 10:00</span>
+        </div>
+      </article>
+
+      <!-- Task 4: Arda Çelik -->
+      <article data-component-id="card-interactive" data-component-type="card" data-component-variant="interactive" data-status="tamamlandi" data-search="arda çelik 9-a satranç kulübü grup etkinliği sosyal uyum" class="task-card bg-light-surface-container-lowest border border-light-outline-variant rounded-lg p-gutter-lg flex flex-col gap-gutter-md hover:border-light-primary transition-colors duration-state-change ease-state-change">
+        <header class="flex items-start justify-between gap-gutter-sm">
+          <div class="flex items-start gap-gutter-md">
+            <button type="button" aria-pressed="true" aria-label="Satranç kulübü çalışmasının tamamlandı işaretini kaldır" class="task-check w-6 h-6 rounded-sm border border-light-primary bg-light-primary text-light-on-primary flex items-center justify-center shrink-0 transition-colors duration-state-change">
+              <span class="material-symbols-outlined text-[16px]" aria-hidden="true">check</span>
+            </button>
+            <div class="flex flex-col gap-gutter-xs">
+              <h3 class="font-title text-title-md text-light-on-surface text-pretty" data-design-text-token="title-md">Sınıf içi grup etkinliği ve satranç kulübü</h3>
+              <p class="font-body text-body-sm text-light-on-surface-variant tabular-nums" data-design-text-token="body-sm">Arda Çelik · 9-A · Sosyal uyum</p>
+            </div>
+          </div>
+          <span class="inline-flex items-center px-gutter-sm py-gutter-xs rounded-full bg-light-secondary-container text-light-on-secondary-container shrink-0">
+            <span class="font-label text-label-sm" data-design-text-token="label-sm">Tamamlandı</span>
+          </span>
+        </header>
+
+        <p class="font-body text-body-md text-light-on-surface text-pretty" data-design-text-token="body-md">İlk kulüp haftasına katılım sağlandı, akran iletişimi olumlu ilerliyor.</p>
+
+        <div class="flex items-center justify-between gap-gutter-sm pt-gutter-sm border-t border-light-outline-variant">
+          <span class="font-label text-label-sm text-light-on-surface-variant" data-design-text-token="label-sm">Değerlendirme</span>
+          <span class="font-mono text-mono-md text-light-primary tabular-nums" data-design-text-token="mono-md">25 Ara · 11:00</span>
+        </div>
+      </article>
+
+      <!-- Empty State -->
+      <div id="empty-state" class="hidden py-gutter-xl px-gutter-lg text-center flex flex-col items-center gap-gutter-sm">
+        <span class="material-symbols-outlined text-[32px] text-light-on-surface-variant" aria-hidden="true">assignment_late</span>
+        <p class="font-title text-title-md text-light-on-surface" data-design-text-token="title-md">Eşleşen çalışma bulunamadı</p>
+        <p class="font-body text-body-sm text-light-on-surface-variant" data-design-text-token="body-sm">Arama terimini değiştirmeyi veya tüm filtreleri temizlemeyi deneyin.</p>
+      </div>
+
+    </main>
+
+    <!-- Floating Action Button -->
+    <div class="fixed bottom-20 right-1/2 translate-x-[179px] z-30">
+      <!-- COMPONENT: button-with-icon -->
+      <button data-component-id="button-with-icon" data-component-type="button" data-component-variant="with-icon" type="button" class="inline-flex items-center justify-center gap-gutter-sm px-gutter-lg py-gutter-md rounded-full bg-light-primary text-light-on-primary shadow-lg hover:bg-light-primary-container transition-colors duration-state-change ease-state-change focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-light-primary focus-visible:ring-offset-2">
+        <span class="material-symbols-outlined text-[20px]" aria-hidden="true">add</span>
+        <span class="font-label text-label-lg" data-design-text-token="label-lg">Yeni görüşme</span>
+      </button>
+    </div>
+
+    <!-- Bottom Navigation Bar -->
+    <nav aria-label="Ana gezinme" class="fixed bottom-0 left-1/2 -translate-x-1/2 w-full max-w-[390px] z-20 bg-light-surface-container-lowest border-t border-light-outline-variant px-gutter-lg py-gutter-sm">
+      <ul class="grid grid-cols-3 items-center">
+        <li>
+          <a href="#ogrenciler" class="flex flex-col items-center justify-center gap-gutter-xs py-gutter-xs text-light-on-surface-variant hover:text-light-on-surface transition-colors duration-state-change">
+            <span class="inline-flex items-center justify-center px-gutter-lg py-gutter-xs rounded-full">
+              <span class="material-symbols-outlined text-[22px]" aria-hidden="true">group</span>
+            </span>
+            <span class="font-label text-label-sm" data-design-text-token="label-sm">Öğrenciler</span>
+          </a>
+        </li>
+        <li>
+          <a href="#takvim" class="flex flex-col items-center justify-center gap-gutter-xs py-gutter-xs text-light-on-surface-variant hover:text-light-on-surface transition-colors duration-state-change">
+            <span class="inline-flex items-center justify-center px-gutter-lg py-gutter-xs rounded-full">
+              <span class="material-symbols-outlined text-[22px]" aria-hidden="true">calendar_today</span>
+            </span>
+            <span class="font-label text-label-sm" data-design-text-token="label-sm">Takvim</span>
+          </a>
+        </li>
+        <li>
+          <a href="#calismalar" aria-current="page" class="flex flex-col items-center justify-center gap-gutter-xs py-gutter-xs text-light-primary">
+            <span class="inline-flex items-center justify-center px-gutter-lg py-gutter-xs rounded-full bg-light-surface-variant">
+              <span class="material-symbols-outlined text-[22px]" style="font-variation-settings: &#39;FILL&#39; 1;" aria-hidden="true">assignment</span>
+            </span>
+            <span class="font-label text-label-sm" data-design-text-token="label-sm">Çalışmalar</span>
+          </a>
+        </li>
+      </ul>
+    </nav>
+
+  </div>
+
+  <script>
+    (function () {
+      const searchInput = document.getElementById('task-search');
+      const filterChips = document.querySelectorAll('.filter-chip');
+      const cards = document.querySelectorAll('.task-card');
+      const emptyState = document.getElementById('empty-state');
+      let activeFilter = 'all';
+
+      function applyFilters() {
+        const query = (searchInput ? searchInput.value : '').trim().toLowerCase();
+        let visibleCount = 0;
+
+        cards.forEach((card) => {
+          const status = card.getAttribute('data-status') || '';
+          const searchText = (card.getAttribute('data-search') || '').toLowerCase();
+          const matchesFilter = activeFilter === 'all' || status === activeFilter;
+          const matchesSearch = !query || searchText.includes(query);
+
+          if (matchesFilter && matchesSearch) {
+            card.classList.remove('hidden');
+            visibleCount++;
+          } else {
+            card.classList.add('hidden');
+          }
+        });
+
+        if (emptyState) {
+          emptyState.classList.toggle('hidden', visibleCount > 0);
+        }
+      }
+
+      if (searchInput) {
+        searchInput.addEventListener('input', applyFilters);
+      }
+
+      filterChips.forEach((chip) => {
+        chip.addEventListener('click', () => {
+          activeFilter = chip.getAttribute('data-filter') || 'all';
+          filterChips.forEach((c) => {
+            const isSelected = c === chip;
+            c.setAttribute('aria-pressed', isSelected ? 'true' : 'false');
+            if (isSelected) {
+              c.classList.remove('bg-light-surface-container-low', 'border', 'border-light-outline-variant', 'text-light-on-surface-variant', 'hover:bg-light-surface-container');
+              c.classList.add('bg-light-primary', 'text-light-on-primary');
+            } else {
+              c.classList.remove('bg-light-primary', 'text-light-on-primary');
+              c.classList.add('bg-light-surface-container-low', 'border', 'border-light-outline-variant', 'text-light-on-surface-variant', 'hover:bg-light-surface-container');
+            }
+          });
+          applyFilters();
+        });
+      });
+
+      document.querySelectorAll('.task-check').forEach((btn) => {
+        btn.addEventListener('click', () => {
+          const isPressed = btn.getAttribute('aria-pressed') === 'true';
+          const next = !isPressed;
+          btn.setAttribute('aria-pressed', next ? 'true' : 'false');
+          const icon = btn.querySelector('.material-symbols-outlined');
+          if (icon) icon.classList.toggle('hidden', !next);
+          if (next) {
+            btn.classList.remove('border-light-outline', 'bg-light-surface-container-lowest');
+            btn.classList.add('border-light-primary', 'bg-light-primary');
+          } else {
+            btn.classList.remove('border-light-primary', 'bg-light-primary');
+            btn.classList.add('border-light-outline', 'bg-light-surface-container-lowest');
+          }
+        });
+      });
+    })();
+  </script>
+
+
+</body></html>

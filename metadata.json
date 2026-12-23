@@ -1,0 +1,6 @@
+{
+  "name": "RehberNot",
+  "description": "Veliköy OSB MTAL Rehberlik Servisi öğrenci takibi, görüşme notları, takvim ve çalışma yönetim uygulaması.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
