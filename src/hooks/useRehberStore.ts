@@ -126,6 +126,8 @@ function mapAuthError(err: unknown): string {
       return 'Şifre çok zayıf. En az 6 karakter kullanın.';
     case 'auth/operation-not-allowed':
       return 'E-posta ve şifre ile giriş henüz Firebase Console üzerinden etkinleştirilmemiş. Şimdilik Google ile giriş yapabilirsiniz.';
+    case 'auth/unauthorized-domain':
+      return 'Bu alan adı Firebase Authorized Domains listesinde ekli değil. Firebase Console üzerinden alan adını ekleyin.';
     case 'auth/too-many-requests':
       return 'Çok fazla başarısız deneme yapıldı. Lütfen biraz bekleyip tekrar deneyin.';
     case 'auth/network-request-failed':
