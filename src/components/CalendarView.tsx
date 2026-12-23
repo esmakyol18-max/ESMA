@@ -14,12 +14,12 @@ import {
   X,
 } from 'lucide-react';
 import {
-  AnnualPlanItem,
   Appointment,
   AppointmentType,
   Student,
   TODAY_ISO,
 } from '../types';
+import { ANNUAL_PROGRAM_2026_2027 } from '../data/annualProgram2026';
 import { CreateAppointmentInput } from '../hooks/useRehberStore';
 import {
   buildMonthGrid,
@@ -30,10 +30,11 @@ import {
 
 interface CalendarViewProps {
   appointments: Appointment[];
-  annualPlan: AnnualPlanItem[];
   students: Student[];
+  completedProgramIds: Set<string>;
   onSelectStudent: (studentId: string) => void;
-  onTogglePlanItem: (itemId: string) => Promise<void>;
+  onToggleProgramItem: (itemId: string) => void;
+  onOpenProgram: () => void;
   onAddAppointment: (input: CreateAppointmentInput) => Promise<void>;
 }
 
@@ -41,10 +42,11 @@ const WEEKDAYS_TR = ['Pzt', 'Sal', 'Çar', 'Per', 'Cum', 'Cmt', 'Paz'];
 
 export function CalendarView({
   appointments,
-  annualPlan,
   students,
+  completedProgramIds,
   onSelectStudent,
-  onTogglePlanItem,
+  onToggleProgramItem,
+  onOpenProgram,
   onAddAppointment,
 }: CalendarViewProps) {
   const [searchQuery, setSearchQuery] = useState('');
@@ -101,7 +103,45 @@ export function CalendarView({
 
   const studentMeetCount = appointments.filter((a) => a.appointmentType === 'ogrenci').length;
   const parentMeetCount = appointments.filter((a) => a.appointmentType === 'veli').length;
-  const planCompletedCount = annualPlan.filter((p) => p.completed).length;
+
+  const hasProgramOnDate = useMemo(() => {
+    const cache = new Map<string, boolean>();
+    return (iso: string) => {
+      if (cache.has(iso)) return cache.get(iso)!;
+      const found = ANNUAL_PROGRAM_2026_2027.some(
+        (entry) => entry.startDate <= iso && entry.endDate >= iso
+      );
+      cache.set(iso, found);
+      return found;
+    };
+  }, []);
+
+  const weeklyProgramItems = useMemo(() => {
+    if (selectedDay) {
+      const exact = ANNUAL_PROGRAM_2026_2027.filter(
+        (item) => item.startDate <= selectedDay && item.endDate >= selectedDay
+      );
+      if (exact.length > 0) return { heading: 'Yıllık plan · Seçili gün', items: exact };
+
+      const sameMonth = ANNUAL_PROGRAM_2026_2027.filter(
+        (item) => item.year === calYear && item.monthIndex === calMonth
+      );
+      return {
+        heading: `Yıllık plan · ${getMonthTitleTR(calYear, calMonth)}`,
+        items: sameMonth.slice(0, 6),
+      };
+    }
+
+    // Default: current week (21–25 Ara) + upcoming week (28–31 Ara)
+    const upcoming = ANNUAL_PROGRAM_2026_2027.filter(
+      (item) => item.startDate >= '2026-12-21' && item.startDate <= '2026-12-31'
+    );
+    return { heading: 'Yıllık plan · Bu ve gelecek hafta', items: upcoming };
+  }, [selectedDay, calYear, calMonth]);
+
+  const planCompletedCount = weeklyProgramItems.items.filter((p) =>
+    completedProgramIds.has(p.id)
+  ).length;
 
   const goPrevMonth = () => {
     if (calMonth === 0) {
@@ -462,8 +502,9 @@ export function CalendarView({
                 const isSelected = selectedDay === cell.iso;
                 const hasParent = dayApps.some((a) => a.appointmentType === 'veli');
                 const hasStudent = dayApps.some((a) => a.appointmentType === 'ogrenci');
+                const hasProgram = cell.inCurrentMonth && hasProgramOnDate(cell.iso);
 
-                let cellClass = 'py-gutter-sm text-light-on-surface';
+                let cellClass = 'flex flex-col items-center justify-center gap-gutter-xs py-gutter-xs text-light-on-surface';
                 let dotClass = '';
 
                 if (!cell.inCurrentMonth) {
@@ -494,7 +535,14 @@ export function CalendarView({
                     } hover:opacity-90 transition-opacity rounded-md cursor-pointer`}
                   >
                     <span className="font-mono text-mono-md tabular-nums">{cell.day}</span>
-                    {dotClass && <span className={`w-1.5 h-1.5 rounded-full ${dotClass}`} />}
+                    {(dotClass || hasProgram) && (
+                      <span className="inline-flex items-center gap-0.5 h-1.5">
+                        {dotClass && <span className={`w-1.5 h-1.5 rounded-full ${dotClass}`} />}
+                        {hasProgram && !isToday && (
+                          <span className="w-1.5 h-1.5 rounded-full bg-light-primary/45" />
+                        )}
+                      </span>
+                    )}
                   </button>
                 );
               })}
@@ -551,68 +599,80 @@ export function CalendarView({
           {/* Annual Guidance Plan Weekly Reminders */}
           <div className="bg-light-surface-container-lowest border border-light-outline-variant rounded-lg p-gutter-lg flex flex-col gap-gutter-md">
             <div className="flex items-center justify-between gap-gutter-sm">
-              <div className="flex items-center gap-gutter-sm">
-                <span className="inline-flex items-center justify-center w-8 h-8 rounded-sm bg-light-tertiary-container text-light-on-tertiary-container">
+              <div className="flex items-center gap-gutter-sm min-w-0">
+                <span className="inline-flex items-center justify-center w-8 h-8 rounded-sm bg-light-tertiary-container text-light-on-tertiary-container shrink-0">
                   <FileText className="w-[18px] h-[18px]" aria-hidden="true" />
                 </span>
-                <h3 className="font-title text-title-md font-semibold text-light-on-surface">
-                  Yıllık plan · Bu hafta
+                <h3 className="font-title text-title-md font-semibold text-light-on-surface truncate">
+                  {weeklyProgramItems.heading}
                 </h3>
               </div>
-              <span className="font-mono text-mono-md text-light-tertiary tabular-nums">
-                {planCompletedCount}/{annualPlan.length}
+              <span className="font-mono text-mono-md text-light-tertiary tabular-nums shrink-0">
+                {planCompletedCount}/{weeklyProgramItems.items.length}
               </span>
             </div>
 
-            {annualPlan.length === 0 ? (
+            {weeklyProgramItems.items.length === 0 ? (
               <p className="font-body text-body-sm text-light-on-surface-variant">
-                Bu hafta için yıllık plan maddesi eklenmemiş.
+                Bu dönem için yıllık plan çalışması bulunmuyor.
               </p>
             ) : (
               <ul className="flex flex-col gap-gutter-sm">
-                {annualPlan.map((item) => (
-                  <li key={item.id}>
-                    <button
-                      type="button"
-                      onClick={() => void onTogglePlanItem(item.id)}
-                      className="w-full text-left flex items-start gap-gutter-sm p-gutter-sm rounded-md bg-light-surface-container-low hover:bg-light-surface-container transition-colors cursor-pointer"
-                    >
-                      {item.completed ? (
-                        <CheckCircle2
-                          className="w-[18px] h-[18px] text-light-primary shrink-0 mt-0.5"
-                          aria-hidden="true"
-                        />
-                      ) : (
-                        <Circle
-                          className="w-[18px] h-[18px] text-light-tertiary shrink-0 mt-0.5"
-                          aria-hidden="true"
-                        />
-                      )}
-                      <div className="flex flex-col gap-gutter-xs">
-                        <span
-                          className={`font-title text-body-md ${
-                            item.completed
-                              ? 'text-light-on-surface-variant line-through'
-                              : 'text-light-on-surface'
-                          }`}
-                        >
-                          {item.title}
-                        </span>
-                        <span
-                          className={`font-mono text-mono-md tabular-nums ${
-                            item.completed
-                              ? 'text-light-primary'
-                              : 'text-light-on-surface-variant'
-                          }`}
-                        >
-                          {item.completed ? 'Tamamlandı' : item.dateLabel}
-                        </span>
-                      </div>
-                    </button>
-                  </li>
-                ))}
+                {weeklyProgramItems.items.map((item) => {
+                  const done = completedProgramIds.has(item.id);
+                  return (
+                    <li key={item.id}>
+                      <button
+                        type="button"
+                        onClick={() => onToggleProgramItem(item.id)}
+                        className="w-full text-left flex items-start gap-gutter-sm p-gutter-sm rounded-md bg-light-surface-container-low hover:bg-light-surface-container transition-colors cursor-pointer"
+                      >
+                        {done ? (
+                          <CheckCircle2
+                            className="w-[18px] h-[18px] text-light-primary shrink-0 mt-0.5"
+                            aria-hidden="true"
+                          />
+                        ) : (
+                          <Circle
+                            className="w-[18px] h-[18px] text-light-tertiary shrink-0 mt-0.5"
+                            aria-hidden="true"
+                          />
+                        )}
+                        <div className="flex flex-col gap-gutter-xs min-w-0">
+                          <span
+                            className={`font-title text-body-md ${
+                              done
+                                ? 'text-light-on-surface-variant line-through'
+                                : 'text-light-on-surface'
+                            }`}
+                          >
+                            {item.code} · {item.title}
+                          </span>
+                          <span
+                            className={`font-mono text-mono-md tabular-nums ${
+                              done
+                                ? 'text-light-primary'
+                                : 'text-light-on-surface-variant'
+                            }`}
+                          >
+                            {done ? 'Tamamlandı' : item.dateRangeLabel}
+                          </span>
+                        </div>
+                      </button>
+                    </li>
+                  );
+                })}
               </ul>
             )}
+
+            <button
+              type="button"
+              onClick={onOpenProgram}
+              className="self-start inline-flex items-center gap-gutter-xs font-label text-label-sm font-semibold text-light-primary hover:underline cursor-pointer"
+            >
+              <span>Tüm {ANNUAL_PROGRAM_2026_2027.length} çalışmayı gör</span>
+              <ChevronRight className="w-4 h-4" aria-hidden="true" />
+            </button>
           </div>
         </section>
 

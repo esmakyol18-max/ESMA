@@ -4,7 +4,7 @@ export type SessionType = 'bireysel' | 'veli';
 export type AppointmentType = 'ogrenci' | 'veli';
 export type TaskStatus = 'devam' | 'veli' | 'tamamlandi';
 
-export type AppView = 'students' | 'calendar' | 'tasks' | 'studentDetail' | 'newMeeting';
+export type AppView = 'students' | 'calendar' | 'tasks' | 'program' | 'studentDetail' | 'newMeeting';
 
 export const BLUEPRINT_LIMITS = {
   fullNameMax: 100,

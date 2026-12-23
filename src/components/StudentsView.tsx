@@ -423,14 +423,14 @@ export function StudentsView({
         {isDemoMode && (
           <div className="flex flex-wrap items-center justify-between gap-gutter-md bg-light-surface-container-low border border-light-outline-variant rounded-md px-gutter-lg py-gutter-md">
             <p className="font-body text-body-sm text-light-on-surface-variant">
-              Örnek verilerle önizleme modundasınız. Değişikliklerinizi hesabınızda saklamak için Google ile giriş yapın.
+              Örnek verilerle önizleme modundasınız. Değişikliklerinizi hesabınızda saklamak için giriş yapın veya yeni hesap oluşturun.
             </p>
             <button
               type="button"
               onClick={onSignIn}
               className="px-gutter-md py-gutter-xs rounded-full bg-light-primary text-light-on-primary font-label text-label-sm font-semibold hover:bg-light-primary-container transition-colors whitespace-nowrap cursor-pointer"
             >
-              Google ile giriş yap
+              Giriş yap
             </button>
           </div>
         )}

@@ -1,9 +1,14 @@
 import { useCallback, useEffect, useState } from 'react';
 import {
   User,
+  createUserWithEmailAndPassword,
   onAuthStateChanged,
+  sendEmailVerification,
+  sendPasswordResetEmail,
+  signInWithEmailAndPassword,
   signInWithPopup,
   signOut,
+  updateProfile,
 } from 'firebase/auth';
 import {
   collection,
@@ -103,8 +108,38 @@ function sanitizeTime(t: string): string {
   return /^\d{2}:\d{2}$/.test(t) ? t : '14:00';
 }
 
+function mapAuthError(err: unknown): string {
+  const code =
+    err && typeof err === 'object' && 'code' in err
+      ? String((err as { code: unknown }).code)
+      : '';
+  switch (code) {
+    case 'auth/invalid-credential':
+    case 'auth/wrong-password':
+    case 'auth/user-not-found':
+      return 'E-posta adresi veya şifre hatalı. Lütfen kontrol edin.';
+    case 'auth/invalid-email':
+      return 'Geçerli bir e-posta adresi girin.';
+    case 'auth/email-already-in-use':
+      return 'Bu e-posta adresi ile zaten bir hesap kayıtlı.';
+    case 'auth/weak-password':
+      return 'Şifre çok zayıf. En az 6 karakter kullanın.';
+    case 'auth/operation-not-allowed':
+      return 'E-posta ve şifre ile giriş henüz Firebase Console üzerinden etkinleştirilmemiş. Şimdilik Google ile giriş yapabilirsiniz.';
+    case 'auth/too-many-requests':
+      return 'Çok fazla başarısız deneme yapıldı. Lütfen biraz bekleyip tekrar deneyin.';
+    case 'auth/network-request-failed':
+      return 'Bağlantı hatası oluştu. İnternet bağlantınızı kontrol edin.';
+    case 'auth/popup-closed-by-user':
+      return '';
+    default:
+      return 'Giriş işlemi tamamlanamadı. Lütfen tekrar deneyin.';
+  }
+}
+
 export function useRehberStore() {
   const [user, setUser] = useState<User | null>(null);
+  const [emailVerified, setEmailVerified] = useState(false);
   const [authReady, setAuthReady] = useState(false);
   const [loadingData, setLoadingData] = useState(false);
   const [authError, setAuthError] = useState<string | null>(null);
@@ -115,7 +150,8 @@ export function useRehberStore() {
   const [tasks, setTasks] = useState<StudyTask[]>(INITIAL_TASKS);
   const [annualPlan, setAnnualPlan] = useState<AnnualPlanItem[]>(INITIAL_ANNUAL_PLAN);
 
-  const isDemoMode = !user;
+  const isCloudReady = Boolean(user && emailVerified);
+  const isDemoMode = !isCloudReady;
 
   useEffect(() => {
     void testConnection();
@@ -124,6 +160,7 @@ export function useRehberStore() {
   useEffect(() => {
     const unsub = onAuthStateChanged(auth, (nextUser) => {
       setUser(nextUser);
+      setEmailVerified(Boolean(nextUser?.emailVerified));
       setAuthReady(true);
     });
     return unsub;
@@ -182,7 +219,7 @@ export function useRehberStore() {
 
   useEffect(() => {
     if (!authReady) return;
-    if (user) {
+    if (user && emailVerified) {
       void loadCloudData(user.uid);
     } else {
       setStudents(INITIAL_STUDENTS);
@@ -191,19 +228,109 @@ export function useRehberStore() {
       setTasks(INITIAL_TASKS);
       setAnnualPlan(INITIAL_ANNUAL_PLAN);
     }
-  }, [authReady, user, loadCloudData]);
+  }, [authReady, user, emailVerified, loadCloudData]);
 
-  const handleSignIn = useCallback(async () => {
+  const clearAuthError = useCallback(() => {
+    setAuthError(null);
+  }, []);
+
+  const handleSignIn = useCallback(async (): Promise<boolean> => {
     setAuthError(null);
     try {
       await signInWithPopup(auth, googleProvider);
+      return true;
     } catch (err) {
-      const msg = err instanceof Error ? err.message : 'Giriş yapılamadı.';
-      if (!msg.includes('popup-closed-by-user')) {
-        setAuthError('Google ile giriş yapılamadı. Lütfen tekrar deneyin.');
-      }
+      const message = mapAuthError(err);
+      if (message) setAuthError(message);
+      return false;
     }
   }, []);
+
+  const handleEmailSignIn = useCallback(
+    async (email: string, password: string): Promise<boolean> => {
+      setAuthError(null);
+      try {
+        const cred = await signInWithEmailAndPassword(auth, email, password);
+        if (!cred.user.emailVerified) {
+          setAuthError(
+            'E-posta adresiniz henüz doğrulanmamış. Lütfen gelen kutunuzdaki doğrulama bağlantısına tıklayın.'
+          );
+          return false;
+        }
+        return true;
+      } catch (err) {
+        const message = mapAuthError(err);
+        if (message) setAuthError(message);
+        return false;
+      }
+    },
+    []
+  );
+
+  const handleEmailRegister = useCallback(
+    async (fullName: string, email: string, password: string): Promise<boolean> => {
+      setAuthError(null);
+      try {
+        const cred = await createUserWithEmailAndPassword(auth, email, password);
+        await updateProfile(cred.user, { displayName: fullName.slice(0, 80) });
+        await sendEmailVerification(cred.user);
+        setUser(auth.currentUser);
+        return true;
+      } catch (err) {
+        const message = mapAuthError(err);
+        if (message) setAuthError(message);
+        return false;
+      }
+    },
+    []
+  );
+
+  const handleResetPassword = useCallback(async (email: string): Promise<boolean> => {
+    setAuthError(null);
+    try {
+      await sendPasswordResetEmail(auth, email);
+      return true;
+    } catch (err) {
+      const message = mapAuthError(err);
+      if (message) setAuthError(message);
+      return false;
+    }
+  }, []);
+
+  const handleResendVerification = useCallback(async (): Promise<boolean> => {
+    setAuthError(null);
+    if (!auth.currentUser) return false;
+    try {
+      await sendEmailVerification(auth.currentUser);
+      return true;
+    } catch (err) {
+      const message = mapAuthError(err);
+      if (message) setAuthError(message);
+      return false;
+    }
+  }, []);
+
+  const handleRefreshVerification = useCallback(async (): Promise<boolean> => {
+    setAuthError(null);
+    if (!auth.currentUser) return false;
+    try {
+      await auth.currentUser.reload();
+      const refreshed = auth.currentUser;
+      setUser(refreshed);
+      const isNowVerified = Boolean(refreshed?.emailVerified);
+      setEmailVerified(isNowVerified);
+      if (refreshed && isNowVerified) {
+        await refreshed.getIdToken(true);
+        await loadCloudData(refreshed.uid);
+        return true;
+      }
+      return false;
+    } catch (err) {
+      const message = mapAuthError(err);
+      if (message) setAuthError(message);
+      return false;
+    }
+  }, [loadCloudData]);
 
   const handleSignOut = useCallback(async () => {
     await signOut(auth);
@@ -211,7 +338,7 @@ export function useRehberStore() {
 
   // Explicit one-click starter data loader (strictly <= 10 docs for quota efficiency)
   const seedStarterData = useCallback(async () => {
-    if (!user) return;
+    if (!user || !user.emailVerified) return;
     const uid = user.uid;
     const batch = writeBatch(db);
     const now = serverTimestamp();
@@ -424,7 +551,7 @@ export function useRehberStore() {
         };
       }
 
-      if (user) {
+      if (isCloudReady && user) {
         const batch = writeBatch(db);
         const now = serverTimestamp();
         const studentRef = doc(db, 'students', updatedStudent.id);
@@ -532,12 +659,12 @@ export function useRehberStore() {
 
       return updatedStudent.id;
     },
-    [students, user]
+    [students, user, isCloudReady]
   );
 
   const deleteMeeting = useCallback(
     async (meeting: Meeting) => {
-      if (user) {
+      if (isCloudReady && user) {
         try {
           await deleteDoc(doc(db, 'meetings', meeting.id));
         } catch (err) {
@@ -546,7 +673,7 @@ export function useRehberStore() {
       }
       setMeetings((prev) => prev.filter((m) => m.id !== meeting.id));
     },
-    [user]
+    [user, isCloudReady]
   );
 
   const toggleTaskStatus = useCallback(
@@ -560,7 +687,7 @@ export function useRehberStore() {
             : 'devam'
           : 'tamamlandi';
 
-      if (user) {
+      if (isCloudReady && user) {
         try {
           await updateDoc(doc(db, 'studyTasks', taskId), {
             status: nextStatus,
@@ -574,7 +701,7 @@ export function useRehberStore() {
         prev.map((t) => (t.id === taskId ? { ...t, status: nextStatus } : t))
       );
     },
-    [tasks, user]
+    [tasks, user, isCloudReady]
   );
 
   const addStudyTask = useCallback(
@@ -595,7 +722,7 @@ export function useRehberStore() {
         nextCheckLabel: clampStr(input.nextCheckLabel || 'Planlanmadı', BLUEPRINT_LIMITS.taskNextCheckMax),
       };
 
-      if (user) {
+      if (isCloudReady && user) {
         try {
           await setDoc(doc(db, 'studyTasks', id), {
             ownerId: user.uid,
@@ -616,7 +743,7 @@ export function useRehberStore() {
       }
       setTasks((prev) => [task, ...prev]);
     },
-    [students, user]
+    [students, user, isCloudReady]
   );
 
   const addAppointment = useCallback(
@@ -640,7 +767,7 @@ export function useRehberStore() {
         completed: false,
       };
 
-      if (user) {
+      if (isCloudReady && user) {
         try {
           await setDoc(doc(db, 'appointments', id), {
             ownerId: user.uid,
@@ -665,7 +792,7 @@ export function useRehberStore() {
         [...prev, app].sort((a, b) => `${a.date} ${a.time}`.localeCompare(`${b.date} ${b.time}`))
       );
     },
-    [students, user]
+    [students, user, isCloudReady]
   );
 
   const toggleAnnualPlanItem = useCallback(
@@ -674,7 +801,7 @@ export function useRehberStore() {
       if (!target) return;
       const nextCompleted = !target.completed;
 
-      if (user) {
+      if (isCloudReady && user) {
         try {
           await updateDoc(doc(db, 'annualPlanItems', itemId), {
             completed: nextCompleted,
@@ -688,11 +815,12 @@ export function useRehberStore() {
         prev.map((p) => (p.id === itemId ? { ...p, completed: nextCompleted } : p))
       );
     },
-    [annualPlan, user]
+    [annualPlan, user, isCloudReady]
   );
 
   return {
     user,
+    emailVerified,
     authReady,
     loadingData,
     authError,
@@ -703,6 +831,12 @@ export function useRehberStore() {
     tasks,
     annualPlan,
     handleSignIn,
+    handleEmailSignIn,
+    handleEmailRegister,
+    handleResetPassword,
+    handleResendVerification,
+    handleRefreshVerification,
+    clearAuthError,
     handleSignOut,
     seedStarterData,
     addMeeting,
