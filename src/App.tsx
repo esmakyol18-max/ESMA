@@ -102,6 +102,26 @@ function RehberNotApp() {
     [store.students, selectedStudentId]
   );
 
+  // Keep browser tab title synchronized with the active screen
+  useEffect(() => {
+    const titles: Record<AppView, string> = {
+      students: 'Öğrenciler — RehberNot',
+      studentDetail: selectedStudent
+        ? `${selectedStudent.fullName} — RehberNot`
+        : 'Öğrenci Detay — RehberNot',
+      newMeeting: 'Yeni Görüşme Notu — RehberNot',
+      calendar: 'Takvim ve Randevular — RehberNot',
+      tasks: 'Çalışmalar ve Ödevler — RehberNot',
+      program: '2026–2027 Yıllık Plan — RehberNot',
+    };
+    const isVerified = Boolean(store.user && store.emailVerified);
+    if (!isVerified && !previewEntered) {
+      document.title = 'RehberNot — Veliköy OSB MTAL Rehberlik ve Danışma Servisi';
+    } else {
+      document.title = titles[currentView];
+    }
+  }, [currentView, selectedStudent, store.user, store.emailVerified, previewEntered]);
+
   const selectedStudentMeetings = useMemo(
     () =>
       selectedStudentId
